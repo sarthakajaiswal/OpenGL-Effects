@@ -1,0 +1,7 @@
+Programme Started Successfully!
+sphere_elements size = 9120
+Texture loaded : dayEarth.png
+Texture loaded : nightEarth.png
+Texture loaded : cloudEarth.png
+Initialize() Completed Successfully.
+Programme Terminated Successfully.

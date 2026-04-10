@@ -1,0 +1,10 @@
+Programme Started Successfully!
+OpenGL Vendor = Intel
+OpenGL Renderer = Intel(R) UHD Graphics
+OpenGL Version = 4.6.0 - Build 32.0.101.6881
+GLSL Version = 4.60 - Build 32.0.101.6881
+Number of extensions = 248
+Texture loaded : wall.png
+Texture loaded : wall_normals.png
+Initialize() Completed Successfully.
+Programme Terminated Successfully.

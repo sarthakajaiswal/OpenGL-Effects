@@ -1,0 +1,88 @@
+BOOL createAndPrepareFloatingPointFBO(GLuint textureWidth, GLuint textureHeight, GLuint* pfbo, GLuint* prbo, GLuint* pfboTexture) 
+{
+	// variable declarations 
+	GLint maxRenderBufferSize; 
+
+	// code 
+	// (1) Check wether textureWidth and textureHeight parameters are compatible 
+	glGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &maxRenderBufferSize); 
+	if(maxRenderBufferSize < textureWidth || maxRenderBufferSize < textureHeight) 
+	{
+		fprintf(gpFile, "FBO width or height are exceeding max. render buffer size\n"); 
+		return (FALSE); 
+	} 
+
+	// (2) Create new framebuffer for our sphere  
+	glGenFramebuffers(1, pfbo); 
+
+	// (3) Bind newly created framebuffer 
+	glBindFramebuffer(GL_FRAMEBUFFER, *pfbo); 
+
+	// (4) Create render buffer as placeholder of depth buffer for our framebuffer 
+	glGenRenderbuffers(1, prbo); 
+
+	// (5) Bind with this newly created renderbuffer 
+	glBindRenderbuffer(GL_RENDERBUFFER, *prbo); 
+
+	// (6) Give specific storage to this renderbuffer, so depth needed for sphere will reside here 
+	glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, textureWidth, textureHeight); 
+	
+	// (7) Create an empty but full-capable and compatible texture for our incoming sphere 
+	glGenTextures(1, pfboTexture); 
+	glBindTexture(GL_TEXTURE_2D, *pfboTexture); 
+
+	// (8) to create full-featured texture, give appropriate parameters to texture 
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); 
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); 
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR); 
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); 
+	
+	// (9) Now create this texture for our fbo 
+   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, textureWidth, textureHeight, 0, GL_RGBA, GL_FLOAT, NULL); 
+    
+	
+	// (10) generate texture mipmaps 
+	glGenerateMipmap(GL_TEXTURE_2D);  
+
+	// (11) Give above empty texture to framebuffer 
+	glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, *pfboTexture, 0); 
+	
+	// (12) attach previously created depth renderbuffer to our framebuffer 
+	glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, *prbo); 
+	
+	// (13) Check wether our framebuffer is complete or not 
+	if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) 
+	{
+		fprintf(gpFile, "FBO creation incomplete\n"); 
+		return (FALSE); 	
+	} 
+	
+	glBindRenderbuffer(GL_RENDERBUFFER, 0); 
+
+	// (14) Bind with newly created framebuffer for now, we will use it in future when needed. 
+	glBindFramebuffer(GL_FRAMEBUFFER, 0); 
+
+	return (TRUE); 
+}  
+
+	"#version 460 core\n" \
+
+	"in vec2 out_texCoord;\n" \
+	"uniform sampler2D uHDRSampler;\n" \
+
+	"out vec4 FragColor;"
+	
+	"void main(void)\n" \
+	"{\n" \
+		// "const float gamma = 2.2;\n" \
+
+		"vec3 hdrColor = texture(uHDRSampler, out_texCoord).rgb;\n" \
+
+		// // reinhard tone-mapping 
+		// "vec3 mapped = hdrColor / (hdrColor + vec3(1.0));\n" \
+
+		// // gamma correction 
+		// "mapped = pow(mapped, vec3(1.0 / gamma));\n" \
+	
+		"FragColor = vec4(hdrColor, 1.0f);\n" \
+	"}\n"; 

@@ -1,0 +1,9 @@
+Programme Started Successfully!
+Two Buffered Floating point FBO created successfully
+Two Buffered Floating point FBO created successfully
+FBO with no depth buffer created successfully
+FBO with no depth buffer created successfully
+Texture loaded : BlackMarble.png
+Texture loaded : BlackMarbleNormalMap.png
+Initialize() Completed Successfully.
+Programme Terminated Successfully.
